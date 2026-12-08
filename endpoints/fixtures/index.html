@@ -106,8 +106,6 @@
                     <li class="toctree-l1"><a class="reference internal" href="../vessels/">Vessels</a>
                     </li>
                     <li class="toctree-l1 current"><a class="reference internal current" href="./">Fixtures</a>
-    <ul class="current">
-    </ul>
                     </li>
                     <li class="toctree-l1"><a class="reference internal" href="#">Anywhere Freight Pricing</a>
     <ul>
@@ -290,36 +288,10 @@
 <pre><code class="language-python">Fixtures(self)
 </code></pre>
 <p>Fixtures Endpoint, use this to search through Vortexa's Fixtures data.</p>
-<p>A detailed explanation of the fixtures can be found <a href="https://docs.vortexa.com/reference/intro-fixtures">here</a>.
-Limitation</p>
-<p>Fixtures are available through the UI, API &amp; SDK only by permission from our shipbroker partner only.
-If we limit API access to certain products then you can only pull the fixtures data for said product e.g. CPP only, then they only have access to CPP fixtures.</p>
-<p>For an API key to have access to the endpoint, it needs the scopes "v.r.fix" and "v.r.ais".</p>
-<p><strong>What conditions produce a Fixture 'fulfilled' status? - Internal</strong></p>
-<p>In terms of the data, we use the laycan and the mapped fixture 'origin'.</p>
-<p>Historical movements: The start timestamp of the loading event must be within the 5-day laycan window
-(even if the laycan window is less than 5 days, we expand it to 5), or the laycan must be within the start and end
-timestamp of the loading event and the fixture's origin hierarchy must agree with the actual loading polygon's
-hierarchy.</p>
-<p>Future movements: The vessel can be in the reported fixture origin within the laycan window give or take 3 days.
-We also compare the predicted destination's hierarchy with the fixture's origin hierarchy.
-An agreement (given that the previous feasibility condition is met) is a sufficient condition to create a movement.
-When there is disagreement or we don't have a predicted destination, we take into account other factors
-(e.g. if the destination is a waypoint, we treat them as agreeing).</p>
-<p><strong>Fixture status</strong></p>
-<p>Fixture status indicates the point that the deal has reached in its evolution from "Subs" for vessels on subjects,
-to "Fxd" for fixed vessels or sometimes "Failed" or "FLD" for failed fixtures or sometimes "RPLC" for a
-replacement fixture or "Conf" for confirmed and "Corr" for corrected.</p>
-<h4 id="what-does-the-model-do-in-the-case-of-exact-duplicates">What does the model do in the case of exact duplicates?</h4>
-<ul>
-<li>For historical movements, we don't have a particular logic.</li>
-<li>For future movements, we apply our own internal sorting procedure.</li>
-</ul>
-<h4 id="when-we-have-2-fixtures-that-are-near-exact-duplicates-but-with-different-freight-rates-or-different-charterers-how-does-the-model-pick">When we have 2 fixtures that are near exact duplicates but with different freight rates or different charterers, how does the model pick?</h4>
-<ul>
-<li>For historical movements, randomly.</li>
-<li>For future movements, we apply our own internal sorting procedure.</li>
-</ul>
+<p>A fixture is a charter party contract. The data combines multiple independent sources into a single repository.
+A detailed explanation of fixtures can be found <a href="https://docs.vortexa.com/pages/resource-types/fixtures">here</a>.</p>
+<p>The API key needs the scopes <code>v.r.fix</code> and <code>v.r.ais</code>. To request access, contact
+<a href="mailto:support@vortexa.com">support@vortexa.com</a>.</p>
 <h3 id="vortexasdk.endpoints.fixtures.Fixtures.search">search</h3>
 
 <pre><code class="language-python">Fixtures.search(
@@ -361,35 +333,41 @@ replacement fixture or "Conf" for confirmed and "Corr" for corrected.</p>
 <p>Find Fixtures matching filters and date range.</p>
 <p><strong>Arguments</strong></p>
 <ul>
-<li><strong>filter_time_field</strong>: The field that the time range should be filtered against.</li>
+<li><strong>filter_time_field</strong>: The field that the time range is filtered against. One of <code>"fixing_timestamp"</code> (the date
+    the contract was fixed), <code>"laycan_from"</code> (start of the estimated departure range), or <code>"laycan_to"</code> (end of the
+    estimated departure range). Defaults to <code>"fixing_timestamp"</code>.</li>
+<li><strong>filter_time_min</strong>: The UTC start date of the time filter.</li>
+<li><strong>filter_time_max</strong>: The UTC end date of the time filter.</li>
+<li><strong>ids</strong>: A fixture ID, or list of fixture IDs to filter on.</li>
+<li><strong>filter_charterers</strong>: A charterer ID, or list of charterer IDs to filter on.</li>
+<li><strong>filter_destinations</strong>: A geography ID, or list of geography IDs to filter on.</li>
+<li><strong>filter_origins</strong>: A geography ID, or list of geography IDs to filter on.</li>
+<li><strong>filter_owners</strong>: Deprecated. Use <code>filter_effective_controllers</code> instead.</li>
+<li><strong>filter_effective_controllers</strong>: An effective controller ID, or list of effective controller IDs to filter on.</li>
+<li><strong>filter_products</strong>: A product ID, or list of product IDs to filter on.</li>
+<li><strong>filter_vessels</strong>: A vessel ID, or list of vessel IDs to filter on.</li>
+<li><strong>filter_vessel_classes</strong>: A vessel class, or list of vessel classes to filter on.</li>
+<li><strong>filter_vessel_age_min</strong>: A number between 1 and 100 (representing years).</li>
+<li><strong>filter_vessel_age_max</strong>: A number between 1 and 100 (representing years).</li>
+<li><strong>filter_vessel_scrubbers</strong>: Either inactive 'disabled', or included 'inc' or excluded 'exc'.</li>
+<li><strong>filter_vessel_flags</strong>: A vessel flag, or list of vessel flags to filter on.</li>
+<li><strong>exclude_origins</strong>: A geography ID, or list of geography IDs to exclude.</li>
+<li><strong>exclude_destinations</strong>: A geography ID, or list of geography IDs to exclude.</li>
+<li><strong>exclude_products</strong>: A product ID, or list of product IDs to exclude.</li>
+<li><strong>exclude_vessels</strong>: A vessel ID, or list of vessel IDs to exclude.</li>
+<li><strong>exclude_vessel_classes</strong>: A vessel class, or list of vessel classes to exclude.</li>
+<li><strong>exclude_charterers</strong>: A charterer ID, or list of charterer IDs to exclude.</li>
+<li><strong>exclude_vessel_flags</strong>: A geography ID, or list of geography IDs to exclude.</li>
+<li><strong>order</strong>: The field used to sort the results. One of <code>"vessel_id"</code>, <code>"product"</code>, <code>"vessel"</code>, <code>"vessel_class"</code>,
+    <code>"fixing_timestamp"</code>, <code>"charterer"</code>, <code>"origin"</code>, <code>"destination"</code>, <code>"tonnes"</code>, <code>"laycan_from"</code>,
+    <code>"laycan_to"</code>, or <code>"period_days"</code>. The API default is <code>"vessel_id"</code>.</li>
+<li><strong>order_direction</strong>: The sort direction, <code>"asc"</code> or <code>"desc"</code>. The API default is <code>"asc"</code>.</li>
+<li><strong>size</strong>: The number of fixtures to request per page. Defaults to 500, which is also the maximum.</li>
 </ul>
-<p>filter_time_min: The UTC start date of the time filter.</p>
-<p>filter_time_max: The UTC end date of the time filter.</p>
-<p>ids: Filter specific fixtures.</p>
-<p>filter_charterers: A charterer ID, or list of charterer IDs to filter on.</p>
-<p>filter_destinations: A geography ID, or list of geography IDs to filter on.</p>
-<p>filter_origins: A geography ID, or list of geography IDs to filter on.</p>
-<p>filter_effective_controllers: An effective controller ID, or list of effective controller IDs to filter on.</p>
-<p>filter_products: A product ID, or list of product IDs to filter on.</p>
-<p>filter_vessels: A vessel ID, or list of vessel IDs to filter on.</p>
-<p>filter_vessel_classes: A vessel class, or list of vessel classes to filter on.</p>
-<p>filter_vessel_age_min: A number between 1 and 100 (representing years).</p>
-<p>filter_vessel_age_max: A number between 1 and 100 (representing years).</p>
-<p>filter_vessel_scrubbers: Either inactive 'disabled', or included 'inc' or excluded 'exc'.</p>
-<p>filter_vessel_flags: A vessel flag, or list of vessel flags to filter on.</p>
-<p>exclude_origins: A geography ID, or list of geography IDs to exclude.</p>
-<p>exclude_destinations: A geography ID, or list of geography IDs to exclude.</p>
-<p>exclude_products: A product ID, or list of product IDs to exclude.</p>
-<p>exclude_vessels: A vessel ID, or list of vessel IDs to exclude.</p>
-<p>exclude_vessel_classes: A vessel class, or list of vessel classes to exclude.</p>
-<p>exclude_charterers: A charterer ID, or list of charterer IDs to exclude.</p>
-<p>exclude_vessel_flags: A geography ID, or list of geography IDs to exclude.</p>
-<p>order: Used to sort the returned results.</p>
-<p>order_direction: Determines the direction of sorting.</p>
 <p><strong>Returns</strong></p>
-<p>List of Fixtures objects.</p>
+<p>A <code>FixtureResult</code>. Use <code>to_df()</code> for a <code>pd.DataFrame</code> or <code>to_list()</code> for a list of <code>Fixture</code> objects.</p>
 <p><strong>Examples</strong></p>
-<p>Find Fixtures from January 2020.</p>
+<p>Find fixtures fixed on 1 January 2020.</p>
 <pre><code class="language-python">&gt;&gt;&gt; from datetime import datetime
 &gt;&gt;&gt; from vortexasdk import Fixtures
 &gt;&gt;&gt; df = Fixtures().search(
@@ -403,25 +381,38 @@ replacement fixture or "Conf" for confirmed and "Corr" for corrected.</p>
 <table>
 <thead>
 <tr>
+<th>id</th>
 <th>vessel.name</th>
 <th>tonnes</th>
 <th>origin.label</th>
 <th>product.label</th>
+<th>charterer.label</th>
+<th>vtx_fulfilled</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>ALPINE EAGLE</td>
-<td>454.96048964485</td>
-<td>UK</td>
+<td>3cb94f...</td>
+<td>EXAMPLE NAME</td>
+<td>37000</td>
+<td>Rotterdam</td>
 <td>Crude</td>
+<td>Example Charter</td>
+<td>True</td>
 </tr>
 </tbody>
 </table>
-<p>Some values can be NULL: value, stocks, cover, runs. It can happen when:</p>
-<ul>
-<li>The fixture scope is needed to access this endpoint.</li>
-</ul>
+<p>Find fixtures with a laycan start date on 1 January 2020.</p>
+<pre><code class="language-python">&gt;&gt;&gt; from datetime import datetime
+&gt;&gt;&gt; from vortexasdk import Fixtures
+&gt;&gt;&gt; df = Fixtures().search(
+...     filter_time_field=&quot;laycan_from&quot;,
+...     filter_time_min=datetime(2020, 1, 1),
+...     filter_time_max=datetime(2020, 1, 2),
+... ).to_df()
+
+</code></pre>
+<p>Some fields can be empty, such as <code>charterer</code>, <code>origin</code>, <code>destination</code>, and <code>product</code>.</p>
 <h1 id="vortexasdk.endpoints.fixtures_result">vortexasdk.endpoints.fixtures_result</h1>
 
 <h2 id="vortexasdk.endpoints.fixtures_result.FixtureResult">FixtureResult</h2>
