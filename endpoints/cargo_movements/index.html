@@ -295,8 +295,10 @@
 
 <pre><code class="language-python">CargoMovements.search(
     filter_activity: typing.Optional[str] = None,
-    filter_time_min: datetime = datetime.datetime(2026, 12, 8, 16, 7, 35, 1958),
-    filter_time_max: datetime = datetime.datetime(2026, 12, 8, 16, 7, 35, 1959),
+    filter_time_min:
+    datetime = datetime.datetime(2026, 12, 14, 11, 11, 21, 47766),
+    filter_time_max:
+    datetime = datetime.datetime(2026, 12, 14, 11, 11, 21, 47768),
     cm_unit: str = 'b',
     filter_charterers: typing.Union[str, typing.List[str], NoneType] = None,
     filter_destinations: typing.Union[str, typing.List[str], NoneType] = None,
